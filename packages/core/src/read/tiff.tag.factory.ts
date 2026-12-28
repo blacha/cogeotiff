@@ -51,10 +51,17 @@ function readTagValue(
     case TiffTagValueType.Float32:
       return bytes.getFloat32(offset, isLittleEndian);
 
+    case TiffTagValueType.Int64: {
+      const value = Number(bytes.getBigInt64(offset, isLittleEndian));
+      if (!Number.isSafeInteger(value)) throw new Error('Int64 tag value exceeds the safe integer range');
+      return value;
+    }
+
     case TiffTagValueType.Uint64:
+    case TiffTagValueType.Ifd8:
       return getUint64(bytes, offset, isLittleEndian);
     default:
-      throw new Error(`Unknown read type "${fieldType}" "${TiffTagValueType[fieldType]}"`);
+      throw new Error(`Unknown read type "${String(fieldType)}"`);
   }
 }
 
